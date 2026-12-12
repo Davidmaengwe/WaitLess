@@ -1,0 +1,86 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Queue | WaitLess</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <meta http-equiv="refresh" content="15">
+</head>
+<body class="track-page">
+    <div class="track-container">
+        <div class="track-card">
+
+            <a href="{% url 'home' %}" class="track-logo">WaitLess</a>
+            
+            <h1>Track Your Queue</h1>
+            <p class="track-description">
+                Stay updated on your position without waiting physically.
+            </p>
+
+            <div class="track-business">
+                <h2>{{ queue_entry.business.name }}</h2>
+                <p>{{ queue_entry.service.name }}</p>
+            </div>
+
+            <div class="track-position">
+                <span>YOUR QUEUE NUMBER</span>
+                <h2>#{{ queue_entry.queue_number }}</h2>
+            </div>
+
+            <div class="track-information">
+                <div class="track-info-item">
+                    <span>Customer</span>
+                    <strong>{{ queue_entry.customer_name }}</strong>
+
+                </div>
+
+
+                <div class="track-info-item">
+                    <span>Queue Position</span>
+                    <strong>
+                        {{ customers_ahead }} customer{{ customers_ahead|pluralize }} ahead of you
+                    </strong>
+                </div>
+
+                <div class="track-info-item">
+                    <span>Status</span>
+                    <strong class="track-status status-{{ queue_entry.status|lower }}">
+                        {{ queue_entry.get_status_display }}
+                    </strong>
+                </div>                
+            </div>
+
+            {% if queue_entry.status == "WAITING" %}
+                <p class="track-message">
+                    Please keep checking your position. We will update your queue automatically.
+                </p>
+            {% elif queue_entry.status == "SERVING" %}
+                <p class="track-message serving-message">
+                    It is your turn! Please proceed to the business.
+                </p>
+            {% elif queue_entry.status == "COMPLETED" %}
+                <p class="track-message completed-message">
+                    Your service has been completed. Thank you!
+                </p>
+            {% elif queue_entry.status == "SKIPPED" %}
+                <p class="track-message skipped-message">
+                    Your queue entry has been skipped. Please contact the business.
+                </p>
+            {% endif %}
+            
+            <p class="track-refresh">
+                This page refreshes automatically every 15 seconds.
+            </p>
+
+            <a href="{% url 'browse_businesses' %}" class="track-back-button">
+                Browse Business
+            </a>
+
+        </div>
+    </div>
+    
+</body>
+</html>

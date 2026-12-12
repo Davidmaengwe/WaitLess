@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Find My Queue - WaitLess</title>
+</head>
+<body>
+    <h1><Track> My Queue</Track></h1>
+
+    <p>Enter your tracking code to check your queue status.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Track Queue</button>
+    </form>
+    
+    <a href="{% url 'home' %}">Back to Home</a>
+    
+</body>
+</html>

@@ -1,0 +1,223 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="15">
+    <title>Manage Queue | WaitLess</title>
+
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+
+</head>
+<body class="manage-queue-page">
+
+    <div class="queue-container">
+
+        <!-- Page Header -->
+        <div class="queue-header">
+
+            <div>
+                <h1>Queue Management</h1>
+                <h2>{{ business.name }}</h2>
+                <p>Manage your customers and keep your queue moving.</p>
+            </div>
+
+            <a href="{% url 'owner_dashboard' %}" class="back-button">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+        <!-- Queue Controls -->
+        <h3 class="queue-section-title">Customer Queue</h3>
+
+        <form method="POST" action="{% url 'call_next_customer' business.id %}">
+            {% csrf_token %}
+            <button
+                type="submit" 
+                class="call-next-button"
+                {% if not queue_entries or not business.waiting_count %}disabled{% endif %}
+                >
+                <span>➜</span> Call Next Customer
+            </button>
+        </form>
+
+    <div class="queue-stats">
+
+        <div class="queue-count">
+            <div class="count-number">{{ waiting_count }}</div>
+            <div>
+                <h3>Customers Waiting</h3>
+                <p>Currently waiting for service</p>
+            </div>
+        </div>
+
+        <div class="queue-count completed-count">
+            <div class="count-number">{{ completed_count }}</div>
+            <div>
+                <h3>Customers Served</h3>
+                <p>successfully completed today</p>
+            </div>
+        </div>
+
+        <div class="queue-count serving-count">
+            <div class="count-number">{{ serving_count }}</div>
+            <div>
+                <h3>Currently Being Served</h3>
+                <p>Customers receiving service now</p>
+            </div>
+        </div>
+
+        <div class="queue-count skipped-count">
+            <div class="count-number">{{ skipped_count }}</div>
+            <div>
+                <h3>Customers Skipped</h3>
+                <p>Customers skipped today</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="queue-search">
+        <input 
+            type="text"
+            id="customersSearch"
+            placeholder="Search customer by name or phone number..."
+        >
+
+        <button type="button"  id="clearSearch" class="clear-search">
+            Clear Search
+        </button>
+    </div>
+
+    <p id="noSearchResults" style="display: none">
+        No matching customers found.
+    </p>
+            
+
+
+        <p class="queue-refresh">
+            Next update in <strong id="refreshCountdown">15</strong> seconds
+        </p>
+
+        <!-- Customer Cards -->
+        <div class="queue-list">
+
+            {% for entry in queue_entries %}
+
+                <div class="customer-card status-card-{{ entry.status|lower }}">
+
+                    <h3>
+                        Queue Number: #{{ entry.queue_number }}
+                        {% if entry.status == "SERVING" %}
+                            <span class="serving-label">NOW SERVING</span>
+                        {% endif %}    
+                    </h3>
+
+                    <p class="customer-name">
+                        {{ entry.customer_name }}
+                    </p>
+                <div class="customer-details">
+
+                    <p><strong>Phone:</strong> {{ entry.customer_phone }}</p>
+
+                    <p><strong>Service:</strong> {{ entry.service.name }}</p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="queue-status status-{{ entry.status|lower }}">
+                            {{ entry.get_status_display }}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Joined:</strong>
+                        {{ entry.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+
+                    <div class="queue-actions">
+
+                        {% if entry.status == "SERVING" %}
+
+                            <form method="POST" action="{% url 'complete_customer' business.id entry.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="complete-button">
+                                    Complete Service
+                                </button>
+                            </form>
+
+                        {% endif %}
+
+                        {% if entry.status == "WAITING" or entry.status == "SERVING" %}
+
+                            <form method="POST" action="{% url 'skip_customer' business.id entry.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="skip-button">
+                                    Skip Customer
+                                </button>
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="queue-empty">
+                    <h3>No customers yet</h3>
+                    <p>Customers who join your queue will appear here.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+<script>
+    let seconds = 15;
+
+    const countdown = document.getElementById("refreshCountdown");
+
+    setInterval(function (){
+        seconds--;
+        
+        if(seconds >= 0) {
+            countdown.textContent = seconds;
+        }
+    }, 1000);
+
+
+</script>
+
+<script>
+    const searchInput = document.getElementById("customerSearch");
+    const customerCards = document.querySelectorAll(".customer-card");
+
+    searchInput.addEventListener("input", function () {
+        const searchValue = this.value.toLowerCase();
+
+        customerCards.forEach(function (card) {
+            const customerInfo = card.textContent.toLowerCase();
+            card.style.display = customerInfo.includes(searchValue) ? "" : "none";
+        });
+    });
+
+    document.getElementById("clearSearch").addEventListener("click", function () {
+        searchInput.value = "";
+
+        customerCards.forEach(function (card) {
+            card.style.display = "";
+        });
+    });
+
+</script>
+
+</body>
+</html>

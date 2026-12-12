@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaitLess  Owner Login</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+
+</head>
+<body class="auth-page">
+
+    <div class="auth-container">
+            <a href="{% url 'home' %}" class="auth-logo">WaitLess</a>
+        <div class="auth-card">
+            <h1>Welcome Back</h1>
+            <p class="auth-description">
+                Log in to manage your business and customer queues,
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <p class="auth-error">
+                        Invalid username or password. Please try again.
+                    </p>
+                {% endif %}
+                
+                <div class="auth-field">
+                    <label for="id_username">Username</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="auth-field">
+                    <label for="id_password">Password</label>
+                    {{form.password}}
+                </div>
+
+                <div class="show-password">
+                    <input type="checkbox" id="showPassword">
+                    <label for="showPassword">Show password</label>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Login
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Don't have an account?
+                <a href="{% url 'owner_register' %}">Register here</a>
+            </p>
+
+            <a href="{% url 'home' %}" class="auth-back">
+                Back to Home
+            </a>
+        </div>
+     </div>
+     
+     <script>
+        const showPassword = document.getElementById("showPassword");
+        const passwordField = document.getElementById("id_password");
+
+        showPassword.addEventListener("change", function () {
+            passwordField.type = this.checked ? "text" : "password";
+        });
+     </script>
+
+</body>
+</html>

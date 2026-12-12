@@ -1,0 +1,184 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaitLess Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body class="dashboard-page">
+
+    <div class="dashboard-container">
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+
+            <div>
+                <h1>WaitLess Dashboard</h1>
+                <p>Welcome, {{ request.user.username }}</p>
+            </div>
+
+            <form method="POST" action="{% url 'owner_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dashboard-button dashboard-logout">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+        <!-- Businesses Section -->
+        <h2 class="dashboard-section-title">My Businesses</h2>
+
+        {% if businesses %}
+
+            <div class="business-carousel">
+
+                {% for business in businesses %}
+
+                    <div class="dashboard-business-card">
+
+                        <!-- Business Image -->
+                        {% if business.image %}
+                            <img
+                                src="{{ business.image.url }}"
+                                alt="{{ business.name }}"
+                                class="dashboard-business-image"
+                            >
+                        {% else %}
+                            <div class="dashboard-business-image-placeholder">
+                                No Image Available
+                            </div>
+                        {% endif %}
+
+                        <!-- Business Details -->
+                        <h3>{{ business.name }}</h3>
+
+                        <p>
+                            <strong>Type:</strong>
+                            {{ business.get_business_type_display }}
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            {{ business.location }}
+                        </p>
+
+                        <p>
+                            <strong>Phone:</strong>
+                            {{ business.phone_number }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            {% if business.is_active %}
+                                Active
+                            {% else %}
+                                Inactive
+                            {% endif %}
+                        </p>
+
+                        <!-- Today's Queue Summary -->
+                        <h4>Today's Queue Summary</h4>
+
+                        <div class="dashboard-queue-summary">
+
+                            <div class="dashboard-stat">
+                                Waiting
+                                <strong>{{ business.waiting_count }}</strong>
+                            </div>
+
+                            <div class="dashboard-stat">
+                                Currently Serving
+                                <strong>{{ business.serving_count }}</strong>
+                            </div>
+
+                            <div class="dashboard-stat">
+                                Completed Today
+                                <strong>{{ business.completed_count }}</strong>
+                            </div>
+
+                            <div class="dashboard-stat">
+                                Total Customers
+                                <strong>{{ business.total_customers }}</strong>
+                            </div>
+
+                        </div>
+
+                        <!-- Dashboard Actions -->
+                        <div class="dashboard-actions">
+
+                            <a href="{% url 'add_service' business.id %}" class="dashboard-button">
+                                Add Service
+                            </a>
+
+                            <a href="{% url 'manage_queue' business.id %}" class="dashboard-button">
+                                Manage Queue
+                            </a>
+
+                            <a href="{% url 'edit_business' business.id %}" class="dashboard-button">
+                                Edit Business
+                            </a>
+
+                        </div>
+
+                        <!-- Business Services -->
+                        <h4>Our Services</h4>
+
+                        {% for service in business.services.all %}
+
+                            <div class="dashboard-service">
+
+                                <strong>{{ service.name }}</strong>
+
+                                <p>{{ service.description }}</p>
+
+                                <p>
+                                    Price: KSh {{ service.price }}
+                                </p>
+
+                                <p>
+                                    Duration: {{ service.duration_minutes }} minutes
+                                </p>
+
+                            </div>
+
+                        {% empty %}
+
+                            <p>No services added yet.</p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <!-- Empty Dashboard -->
+            <div class="dashboard-empty">
+
+                <h3>No businesses registered yet.</h3>
+
+                <p>Register your first business to get started.</p>
+
+                <a href="{% url 'business_register' %}" class="button">
+                    Register Business
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

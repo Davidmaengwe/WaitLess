@@ -1,0 +1,75 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | WaitLess</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-container">
+
+        <a href="{% url 'home' %}" class="auth-logo">WaitLess</a>
+
+        <div class="auth-card">
+
+            <h1>Create Account</h1>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="auth-error">
+                        Please check your details and try again.
+                    </div>
+                {% endif %}
+
+                {{ form.as_p }}
+
+                <style>
+                    .auth-card form .helptext,
+                    .auth-card form ul {
+                        display: none;
+                    }
+                </style>
+
+                <div class="show-password">
+                    <input type="checkbox" id="showPassword">
+                    <label for="showPassword">Show passwords</label>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Create Account
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+                Already have an account?
+                <a href="{% url 'owner_login' %}">Login</a>
+            </p>
+
+            <a href="{% url 'home' %}" class="auth-back">Home</a>
+
+        </div>
+    </div>
+
+    <script>
+        const showPassword = document.getElementById("showPassword");
+        const passwordFields = document.querySelectorAll(
+            'input[type="password"]'
+        );
+
+        showPassword.addEventListener("change", function () {
+            passwordFields.forEach(function (field) {
+                field.type = showPassword.checked ? "text" : "password";
+            });
+        });
+    </script>
+
+</body>
+</html>

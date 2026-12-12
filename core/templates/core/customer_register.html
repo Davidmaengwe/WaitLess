@@ -1,0 +1,40 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration WaitLess</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+    <div class="auth-container">
+        <h1>Create Customer Account</h1>
+        <p>Register to manage and track your queues.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Choose Username</label>
+            {{ form.username }}
+
+            <label>Phone Number</label>
+            {{ form.phone_number }}
+
+            {% if form.errors %}
+                <div class="form-errors">
+                    {{ form.errors }}
+                </div>
+            {% endif %}
+            
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p>Already have an account?
+            <a href="{% url 'customer_login' %}">Login</a>
+        </p>
+    </div>
+    
+</body>
+</html>

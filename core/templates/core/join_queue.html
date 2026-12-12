@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Queue | WaitLess</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+    <nav class="browse-nav">
+        <a href="{% url 'home' %}">WaitLess</a>
+        <a href="{% url 'browse_businesses' %}">Browse Businesses</a>
+    </nav>
+
+    <main class="join-page">
+        <div class="join-card">
+
+            <h1>Join the Queue</h1>
+            <h2>{{ business.name }}</h2>
+
+            <h3>Selected Service: {{ service.name }}</h3>
+                
+            <p>Price: Ksh {{ service.price }}</p>
+            <p>Estimated Duration: {{ service.duration_minutes }} minutes</p>
+                
+            {% if business_is_open %}
+            {% if error_message %}
+                <p style="color: red;">{{ error_message }}</p>
+            {% endif %}    
+                <form method="POST">
+                    {% csrf_token %}
+                    <label>Your Full Name</label>
+                    {{ form.customer_name }}
+
+                    <br><br>
+
+                    <label>Phone Number</label>
+                    {{ form.customer_phone }}
+
+                    <br><br>
+                    <button type="submit">Join Queue</button>
+                </form>
+            {% else %}
+                <p>Sorry, this business is currently closed. 
+                Please return during its operating hours.</p>
+            {% endif %}        
+
+            <br>
+            <a href="{% url 'business_details' business.id %}">Back to Business</a>
+        </div>        
+    </main>
+</body>
+</html>

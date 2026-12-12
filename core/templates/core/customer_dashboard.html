@@ -1,0 +1,61 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard Waitless</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <meta http-equiv="refresh" content="15">
+</head>
+<body>
+    <div class="customer-dashboard">
+        <header>
+            <h1>Welcome, {{ request.user.username }}</h1>
+            <p>Manage your queue activity.</p>
+            <a href="{% url 'owner_logout' %}">Logout</a>
+        </header>
+
+        <section>
+            <h2>Current Queue</h2>
+
+            {% if active_ticket %}
+                <div class="queue-card">
+                    <h3>{{ active_ticket.business }}</h3>
+                    <p>Service: {{ activate_ticket.service.name }}</p>
+                    <p>Queue Number: {{ activate_ticket.queue_number }}</p>
+                    <p>Status: {{ activate_ticket.get_status_display }}</p>
+
+                    <a href="{% url 'track_queue' activate_ticket.tracking_token %}">
+                        Track My Queue
+                    </a>
+                </div>
+            {% else %}
+                <p>C ustomers Ahead: {{ customers_ahead }}</p>
+                <p>You do not have an active queue.</p>
+                <a href="{% url 'browse_businesses' %}">Find a Busienss</a>
+            {% endif %}        
+        </section>
+
+        <section>
+            <h2>Queue History</h2>
+
+            {% if queue_history %}
+                {% for ticket in queue_history %}
+                <div class="queue-card">
+                    <h3>{{ ticket.business.name }}</h3>
+                    <p>Service: {{ ticket.service.name }}</p>
+                    <p>Queue Number:{{ ticket.queue_number }}</p>
+                    <p>Status: {{ ticket.created_at|date:"d M Y" }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>You have no queue history yet.</p>
+            {% endif %}    
+        </section>
+
+    </div>
+    
+</body>
+</html>

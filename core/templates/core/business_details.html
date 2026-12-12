@@ -1,0 +1,74 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ business.name }} | WaitLess</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+
+    <nav class="browse-nav">
+        <a href="{% url 'home' %}">WaitLess</a>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'browse_businesses' %}">Browse Businesses</a>
+    </nav>
+
+<main class="business-details-page">
+
+    <header class="business-info">
+        <h1>{{ business.name }}</h1>
+
+        <p>{{ business.get_business_type_display }}</p>
+
+        <p>Location: {{ business.location }}</p>
+
+        <p>Phone: {{ business.phone_number }}</p>
+
+        <p>Opening Time: {{ business.openning_time|time:"h:i A" }}</p>
+
+        <p>Closing Time: {{ business.closing_time|time:"h:i A" }}</p>
+
+
+    </header>
+
+    <hr>
+
+    <h2 class="services-heading">Available Services</h2>
+    <p class="services-description">Choose a service below to join queue.</p>
+
+    {% if services %}
+
+        {% for service in services %}
+
+            <div class="service-card">
+                <h3>{{ service.name }}</h3>
+
+                <p>{{ service.description }}</p>
+
+                <p>Price: KSh {{ service.price }}</p>
+
+                <p>Duration: {{ service.duration_minutes }} minutes</p>
+                <a href="{% url 'join_queue' business.id service.id %}" class="join-queue-btn">
+                    Join Queue
+                </a>
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>This business has not added any services yet.</p>
+
+    {% endif %}
+
+    <a href="{% url 'browse_businesses' %}">Back to Businesses</a>
+
+</main>    
+
+</body>
+</html>

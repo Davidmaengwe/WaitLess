@@ -1,0 +1,59 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Business WaitLess</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+    <nav class="browse-nav">
+        <a href="{% url 'home' %}">Waitless</a>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'browse_businesses' %}">Browse Businesses</a>
+    </nav>
+    <header class="browse-header">
+        <h1>Find a barbershop or Salon</h1>
+        <p>Choose a business and explore its services.</p>
+    </header>
+
+    <p class="business-count">
+        {{ businesses|length }} Businesses Available
+    </p>
+   <div class="business-list">     
+    {% for business in businesses %}
+    <div class="business-card">
+        {% if business.image %}
+            <img src="{{ business.image.url }}"
+                 alt="{{ business.name }}"
+                 class="business-card-image">
+        {% else %}
+            <div class="business-card-image-placeholder">
+                No Image Available
+            </div>
+        {% endif %}
+        <h2 class="business-name">{{ business.name }}</h2>
+       
+        <p class="business-type">
+            {{ business.get_business_type_display }}
+        </p>
+
+        <p> <strong>Location:</strong> {{ business.location }} </p>
+        
+        <p> <strong>Phone:</strong> {{ business.phone_number }} </p>
+
+        <a href="{% url 'business_details' business.id %}" class="view-services-btn">View Services</a>
+
+    </div>
+
+    {% empty %}
+        <p>No businesses are available yet.</p>
+    {% endfor %}
+  </div> 
+</body>
+
+</html>

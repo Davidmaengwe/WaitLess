@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaitLess  Add Service</title>
+
+    <style>
+        body{
+            font-family: Arail, san-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container{
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h2{
+            text-align: center;
+        }
+
+        label{
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover{
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .errors {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <h2>Add a Service</h2>
+        <p>Business: <strong>{{ business.name }}</strong></p>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <label>Service Name</label>
+            {{ form.name }}
+            <div class="errors">{{ form.name.errors }}</div>
+
+            <label>Description</label>
+            {{ form.description }}
+            <div class="errors">{{ form.description.errors }}</div>
+
+            <label>Price</label>
+            {{ form.price }}
+            <div class="errors">{{ form.price.errors }}</div>
+            
+            <label>Duration (minutes)</label>
+            {{ form.duration_minutes }}
+            <div class="errors">{{ form.duration_minutes.errors }}</div>
+
+            <button type="submit">Save Service</button>
+            
+        </form>
+        <a href="{% url 'owner_dashboard' %}" class="back">Back to Dashboard</a>
+    </div>
+    
+</body>
+</html>

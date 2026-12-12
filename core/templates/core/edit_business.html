@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Business  WaitLess</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+
+    <div class="edit-business-container">
+
+        <h1>Edit Business</h1>
+        <h2>{{ business.name }}</h2>
+
+        <h3>Current Business Image</h3>
+
+        <div class="image-preview-container">
+            <img
+            id="imagePreview"
+            src="{% if business.image %}{{ business.image }}{% endif %}" 
+            alt="{{ business.name }}" 
+            class="current-business-image"
+            {% if not business.image.url %}style="display: none;"{% endif %}>
+
+            <p id="noImageText" {% if business.image %}style="display: none;"{% endif %}>
+                No image selected
+            </p>
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">Save Changes</button>
+        </form>
+
+        <a href="{% url 'owner_dashboard' %}">Back to Dashboard</a>
+
+
+    </div>
+<script>
+    const imageInput = document.getElementById("id_image");
+    const imagePreview = document.getElementById("imagePreview");
+    const noImageText = document.getElementById("noImageText");
+
+    imageInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            imagePreview.style.display = "block";
+            noImageText.style.display = "none";
+        }
+    });
+
+</script>  
+</body>
+</html>
